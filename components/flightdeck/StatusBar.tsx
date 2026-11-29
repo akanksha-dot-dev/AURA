@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useSyncExternalStore, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { Severity, IncidentStatus, OODAPhase } from '@/lib/types';
 import { CostCounter } from '@/components/indicators/CostCounter';
 import { toggleAmbientDrone, isAmbientDroneActive } from '@/lib/audioCues';
+import { PRESET_SCENARIOS } from '@/lib/scenarios';
 import styles from './StatusBar.module.css';
 
 const subscribeTheme = (callback: () => void) => {
@@ -77,10 +79,49 @@ export function StatusBar({
   onInvite,
   onOpenPitchTour,
 }: StatusBarProps) {
+  const router = useRouter();
   const [activeElapsed, setActiveElapsed] = useState<number>(0);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [ambientActive, setAmbientActive] = useState<boolean>(false);
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
+
+  const handleLaunchScenario = useCallback(
+    (scenarioId: string, withReplay = false) => {
+      const scenario = PRESET_SCENARIOS.find((s) => s.id === scenarioId);
+      if (!scenario) return;
+      const params = new URLSearchParams(
+        typeof window !== 'undefined' ? window.location.search : ''
+      );
+      params.set('scenario', scenario.id);
+      params.set('channel', scenario.channelName);
+      if (!params.get('persona') && !params.get('uid')) {
+        params.set('persona', scenario.personas[0]?.uid || 'sarah_ic');
+      }
+      if (withReplay) {
+        params.set('__AURA_REPLAY_MOCK_STREAM', 'true');
+        params.set('speed', '1.5');
+      }
+      setIsSettingsOpen(false);
+      router.push(`/?${params.toString()}`);
+    },
+    [router]
+  );
+
+  const handleTriggerLiveReplay = useCallback(() => {
+    const params = new URLSearchParams(
+      typeof window !== 'undefined' ? window.location.search : ''
+    );
+    params.set('__AURA_REPLAY_MOCK_STREAM', 'true');
+    if (!params.get('speed')) params.set('speed', '1.5');
+    if (!params.get('persona') && !params.get('uid')) {
+      params.set('persona', 'sarah_ic');
+    }
+    if (!params.get('channel')) {
+      params.set('channel', 'incident-sev1-checkout');
+    }
+    setIsSettingsOpen(false);
+    router.push(`/?${params.toString()}`);
+  }, [router]);
 
   useEffect(() => {
     setAmbientActive(isAmbientDroneActive());

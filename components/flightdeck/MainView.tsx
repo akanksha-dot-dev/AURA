@@ -433,6 +433,101 @@ export function MainView({
         .main-view__panel {
           min-height: 0;
         }
+
+        /* ─── Blast Radius & Affected Services Bar ─── */
+        .blast-radius-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          padding: 5px 14px;
+          background: rgba(15, 20, 28, 0.9);
+          border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+          font-family: var(--font-mono);
+          font-size: 10px;
+          flex-shrink: 0;
+          overflow-x: auto;
+        }
+
+        [data-theme="light"] .blast-radius-bar {
+          background: #F1F5F9;
+          border-bottom-color: rgba(0, 0, 0, 0.08);
+        }
+
+        .blast-radius-bar__left {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        .blast-radius-bar__label {
+          color: var(--text-muted);
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          white-space: nowrap;
+        }
+
+        .blast-service-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 5px;
+          padding: 2px 8px;
+          border-radius: 4px;
+          background: rgba(239, 68, 68, 0.08);
+          border: 1px solid rgba(239, 68, 68, 0.28);
+          color: #FCA5A5;
+          font-size: 10px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.15s ease;
+          white-space: nowrap;
+        }
+
+        .blast-service-pill:hover {
+          background: rgba(239, 68, 68, 0.18);
+          border-color: rgba(239, 68, 68, 0.55);
+          transform: translateY(-1px);
+        }
+
+        .blast-service-pill--resolved {
+          background: rgba(16, 185, 129, 0.08);
+          border-color: rgba(16, 185, 129, 0.28);
+          color: #6EE7B7;
+        }
+
+        .blast-service-pill--resolved:hover {
+          background: rgba(16, 185, 129, 0.18);
+          border-color: rgba(16, 185, 129, 0.55);
+        }
+
+        [data-theme="light"] .blast-service-pill {
+          color: #B91C1C;
+        }
+
+        [data-theme="light"] .blast-service-pill--resolved {
+          color: #047857;
+        }
+
+        .blast-service-dot {
+          width: 5px;
+          height: 5px;
+          border-radius: 50%;
+          background: #EF4444;
+          box-shadow: 0 0 6px #EF4444;
+        }
+
+        .blast-service-pill--resolved .blast-service-dot {
+          background: #10B981;
+          box-shadow: 0 0 6px #10B981;
+        }
+
+        .blast-radius-bar__hint {
+          color: var(--text-muted);
+          font-size: 9.5px;
+          white-space: nowrap;
+        }
       `}</style>
       <main
         className={`main-view ${isResolved ? 'main-view--resolved' : ''}`}
@@ -637,6 +732,32 @@ export function MainView({
             )}
           </div>
         </div>
+
+        {/* Interactive Blast Radius & Affected Services Bar */}
+        {incident?.affectedServices && incident.affectedServices.length > 0 && (
+          <div className="blast-radius-bar" role="region" aria-label="Affected Services Blast Radius">
+            <div className="blast-radius-bar__left">
+              <span className="blast-radius-bar__label">Blast Radius:</span>
+              {incident.affectedServices.map((svc) => (
+                <button
+                  key={svc}
+                  type="button"
+                  className={`blast-service-pill ${isResolved ? 'blast-service-pill--resolved' : ''}`}
+                  onClick={() =>
+                    onSpeakPhrase?.(`AURA, inspect telemetry and health status for ${svc}`)
+                  }
+                  title={`Click to probe ${svc} with AURA`}
+                >
+                  <span className="blast-service-dot" aria-hidden="true" />
+                  <span>{svc}</span>
+                </button>
+              ))}
+            </div>
+            <span className="blast-radius-bar__hint">
+              {isResolved ? '✓ All services healthy' : 'Click any service to probe with AURA'}
+            </span>
+          </div>
+        )}
 
         {/* Similar Incident Advisory Banner */}
         {incident && !isResolved && (
