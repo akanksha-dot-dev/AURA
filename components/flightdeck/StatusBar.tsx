@@ -1144,6 +1144,60 @@ export function StatusBar({
                   GOOGLE STUN WEBRTC ({connectionQuality.toUpperCase()})
                 </span>
               </div>
+
+              {/* Scenario Quick-Switcher & Live Simulation Replay */}
+              <div
+                style={{
+                  marginTop: 8,
+                  paddingTop: 8,
+                  borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span className="precision-bar__setting-label">Switch Incident Scenario</span>
+                  <button
+                    type="button"
+                    className="precision-bar__btn-chip"
+                    onClick={handleTriggerLiveReplay}
+                    title="Run automated 1.5x live incident simulation replay"
+                    style={{
+                      padding: '2px 8px',
+                      borderColor: 'rgba(212, 168, 83, 0.45)',
+                      color: '#D4A853',
+                      background: 'rgba(212, 168, 83, 0.12)',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span>▶ Replay Simulation</span>
+                  </button>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                  {PRESET_SCENARIOS.slice(0, 5).map((sc) => (
+                    <button
+                      key={sc.id}
+                      type="button"
+                      className="precision-bar__btn-chip"
+                      onClick={() => handleLaunchScenario(sc.id, false)}
+                      title={sc.title}
+                      style={{
+                        padding: '2px 7px',
+                        fontSize: '10px',
+                        borderColor:
+                          incidentTitle === sc.title
+                            ? 'rgba(56, 189, 248, 0.5)'
+                            : undefined,
+                        color:
+                          incidentTitle === sc.title ? '#38BDF8' : 'var(--text-secondary)',
+                      }}
+                    >
+                      <span>[{sc.severity}] {sc.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
