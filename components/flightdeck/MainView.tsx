@@ -787,6 +787,11 @@ export function MainView({
             affectedServices={incident?.affectedServices}
             suspectedCause={suspectedCause}
             scenarioSummary={scenarioSummary}
+            onInvestigateItem={(item) =>
+              onSpeakPhrase?.(
+                `AURA, analyze and verify this ${item.category}: "${item.content}"`
+              )
+            }
           />
         </div>
 

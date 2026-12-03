@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { EvidenceItem } from '@/lib/types';
 import { springs } from '@/lib/springs';
 import { VoiceBadge } from '@/components/indicators/VoiceBadge';
+import { speakLine } from '@/lib/tts';
 
 export interface TimelineCardProps {
   item: EvidenceItem;
@@ -12,6 +13,7 @@ export interface TimelineCardProps {
   defaultExpanded?: boolean;
   sequenceIndex?: number;
   allItems?: EvidenceItem[];
+  onInvestigate?: (item: EvidenceItem) => void;
 }
 
 const PERSONA_COLORS: Record<string, string> = {
@@ -74,6 +76,7 @@ export function TimelineCard({
   defaultExpanded = true,
   sequenceIndex,
   allItems = [],
+  onInvestigate,
 }: TimelineCardProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const isHypothesis = item.category === 'hypothesis';
@@ -526,6 +529,45 @@ export function TimelineCard({
           background: rgba(255, 255, 255, 0.08);
           margin-left: 2px;
         }
+
+        .timeline-card__quick-actions {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-left: auto;
+        }
+
+        .timeline-card__quick-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 3px;
+          padding: 2px 7px;
+          border-radius: 4px;
+          background: rgba(255, 255, 255, 0.04);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          color: var(--text-secondary);
+          font-family: var(--font-mono);
+          font-size: 9.5px;
+          font-weight: 600;
+          cursor: pointer;
+          transition: all 0.15s ease;
+        }
+
+        .timeline-card__quick-btn:hover {
+          background: rgba(255, 255, 255, 0.1);
+          color: var(--text-primary);
+        }
+
+        .timeline-card__quick-btn--aura {
+          background: rgba(212, 168, 83, 0.1);
+          border-color: rgba(212, 168, 83, 0.35);
+          color: #D4A853;
+        }
+
+        .timeline-card__quick-btn--aura:hover {
+          background: rgba(212, 168, 83, 0.22);
+          border-color: #D4A853;
+        }
       `}</style>
 
       {renderSpineGlyph()}
@@ -690,38 +732,61 @@ export function TimelineCard({
             )}
           </AnimatePresence>
 
-          {(item.relatedTo.length > 0 ||
-            item.assignedTo ||
-            item.decidingMetric) && (
-            <div className="timeline-card__footer">
-              {item.assignedTo && (
-                <span className="meta-chip meta-chip--assignee">
-                  <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0-2.21-3.58-4-6-4s-6 1.79-6 4v1h12v-1zm-10.8-1c.7-1.02 2.6-2 4.8-2s4.1.98 4.8 2H3.2z"/>
-                  </svg>
-                  <span>{item.assignedTo}</span>
-                  {item.actionStatus && (
-                    <span className="meta-chip__status">
-                      {item.actionStatus}
-                    </span>
-                  )}
-                </span>
-              )}
-              {item.decidingMetric && (
-                <span className="meta-chip meta-chip--metric" title={`Deciding Metric: ${item.decidingMetric}`}>
-                  <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
-                    <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm7.5 1a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5z"/>
-                  </svg>
-                  <span>{item.decidingMetric}</span>
-                </span>
-              )}
-              {item.relatedTo.length > 0 && (
-                <span className="meta-chip meta-chip--related">
-                  <span>{item.relatedTo.join(', ')}</span>
-                </span>
+          <div className="timeline-card__footer">
+            {item.assignedTo && (
+              <span className="meta-chip meta-chip--assignee">
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0zm4 8c0-2.21-3.58-4-6-4s-6 1.79-6 4v1h12v-1zm-10.8-1c.7-1.02 2.6-2 4.8-2s4.1.98 4.8 2H3.2z"/>
+                </svg>
+                <span>{item.assignedTo}</span>
+                {item.actionStatus && (
+                  <span className="meta-chip__status">
+                    {item.actionStatus}
+                  </span>
+                )}
+              </span>
+            )}
+            {item.decidingMetric && (
+              <span className="meta-chip meta-chip--metric" title={`Deciding Metric: ${item.decidingMetric}`}>
+                <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor">
+                  <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm7.5 1a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5z"/>
+                </svg>
+                <span>{item.decidingMetric}</span>
+              </span>
+            )}
+            {item.relatedTo.length > 0 && (
+              <span className="meta-chip meta-chip--related">
+                <span>{item.relatedTo.join(', ')}</span>
+              </span>
+            )}
+
+            <div className="timeline-card__quick-actions">
+              <button
+                type="button"
+                className="timeline-card__quick-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  speakLine(item.content, item.speakerUid === 'aura_agent', 1.0);
+                }}
+                title="Read this entry aloud"
+              >
+                🔊 Listen
+              </button>
+              {onInvestigate && (
+                <button
+                  type="button"
+                  className="timeline-card__quick-btn timeline-card__quick-btn--aura"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onInvestigate(item);
+                  }}
+                  title="Ask AURA to investigate or arbitrate this item"
+                >
+                  ⚡ Ask AURA
+                </button>
               )}
             </div>
-          )}
+          </div>
         </div>
       )}
     </>

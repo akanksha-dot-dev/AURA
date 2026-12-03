@@ -13,6 +13,7 @@ export interface TimelineFeedProps {
   affectedServices?: string[];
   suspectedCause?: string;
   scenarioSummary?: string;
+  onInvestigateItem?: (item: EvidenceItem) => void;
 }
 
 type TimelineFilter = 'all' | ClassificationType;
@@ -24,6 +25,7 @@ export function TimelineFeed({
   affectedServices = [],
   suspectedCause,
   scenarioSummary,
+  onInvestigateItem,
 }: TimelineFeedProps) {
   const router = useRouter();
   const feedRef = useRef<HTMLDivElement>(null);
@@ -523,7 +525,7 @@ export function TimelineFeed({
             <div className="timeline-feed__empty">
               <div className="timeline-feed__radar-badge">
                 <span className="timeline-feed__radar-dot" />
-                <span>Agora SD-RTN™ Voice Intelligence Mesh Online</span>
+                <span>Google Gemini + WebRTC Voice Intelligence Mesh Online</span>
               </div>
 
               <div className="timeline-feed__empty-icon" aria-hidden="true">
@@ -627,6 +629,7 @@ export function TimelineFeed({
                   defaultExpanded={isRecent}
                   sequenceIndex={idx + 1}
                   allItems={evidenceItems}
+                  onInvestigate={onInvestigateItem}
                 />
               );
             })
