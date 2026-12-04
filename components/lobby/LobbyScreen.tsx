@@ -88,6 +88,7 @@ const ROLE_PRESETS = [
 
 const SCENARIO_TELEMETRY_SNIPPETS: Record<string, string> = {
   'payment-outage': '42% ERROR SPIKE · 1,420 FROZEN SESSIONS',
+  'upi-switch-outage': '240ms SPANNER LOCK · NPCI P99 SPIKE',
   'cdn-degradation': '12.4s P95 LATENCY · 503 ERROR STORM',
   'auth-breach': '85K REQ/S · TOKEN DRIFT ANOMALY',
   'k8s-cascade': '98% NODE OOM · POD EVICTION CASCADE',

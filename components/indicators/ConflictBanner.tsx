@@ -9,6 +9,7 @@ export interface ConflictBannerProps {
   hypothesisB: string;
   speakerBName: string;
   decidingMetric: string;
+  onArbitrate?: () => void;
 }
 
 export function ConflictBanner({
@@ -18,6 +19,7 @@ export function ConflictBanner({
   hypothesisB,
   speakerBName,
   decidingMetric,
+  onArbitrate,
 }: ConflictBannerProps) {
   return (
     <>
@@ -239,6 +241,28 @@ export function ConflictBanner({
               <div className="conflict-banner__footer">
                 <span className="conflict-banner__metric-tag">Deciding Telemetry:</span>
                 <span className="conflict-banner__metric-val">{decidingMetric}</span>
+                {onArbitrate && (
+                  <button
+                    type="button"
+                    onClick={onArbitrate}
+                    style={{
+                      marginLeft: 8,
+                      padding: '3px 9px',
+                      borderRadius: 4,
+                      background: 'rgba(212, 168, 83, 0.16)',
+                      border: '1px solid rgba(212, 168, 83, 0.5)',
+                      color: '#D4A853',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title="Ask AURA to arbitrate this contradiction using deciding telemetry"
+                  >
+                    ⚡ Arbitrate With AURA
+                  </button>
+                )}
               </div>
             )}
           </>

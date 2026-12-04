@@ -394,6 +394,12 @@ function DashboardContent() {
           hypothesisB={telemetry.activeConflict?.hypothesisB ?? 'Alternative hypothesis'}
           speakerBName={telemetry.conflictSpeakerBName}
           decidingMetric={telemetry.activeConflict?.decidingMetric ?? 'Database query latency logs'}
+          onArbitrate={() =>
+            handleUserSpokenPhrase(
+              name,
+              `AURA, arbitrate the active conflict between "${telemetry.activeConflict?.hypothesisA ?? telemetry.activeConflict?.content ?? ''}" and "${telemetry.activeConflict?.hypothesisB ?? 'alternative hypothesis'}" using ${telemetry.activeConflict?.decidingMetric ?? 'telemetry logs'}`
+            )
+          }
         />
 
         <MainView

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Severity, IncidentStatus, OODAPhase } from '@/lib/types';
 import { CostCounter } from '@/components/indicators/CostCounter';
 import { toggleAmbientDrone, isAmbientDroneActive } from '@/lib/audioCues';
-import { PRESET_SCENARIOS } from '@/lib/scenarios';
+import { PRESET_SCENARIOS, storeScenarioConfig } from '@/lib/scenarios';
 import styles from './StatusBar.module.css';
 
 const subscribeTheme = (callback: () => void) => {
@@ -89,10 +89,12 @@ export function StatusBar({
     (scenarioId: string, withReplay = false) => {
       const scenario = PRESET_SCENARIOS.find((s) => s.id === scenarioId);
       if (!scenario) return;
+      storeScenarioConfig(scenario);
       const params = new URLSearchParams(
         typeof window !== 'undefined' ? window.location.search : ''
       );
-      params.set('scenario', scenario.id);
+      params.delete('scenario');
+      params.set('scenarioId', scenario.id);
       params.set('channel', scenario.channelName);
       if (!params.get('persona') && !params.get('uid')) {
         params.set('persona', scenario.personas[0]?.uid || 'sarah_ic');
