@@ -1,5 +1,5 @@
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TimelineFeed } from '@/components/flightdeck/TimelineFeed';
 import { EvidenceItem } from '@/lib/types';
@@ -128,5 +128,41 @@ describe('TimelineFeed & TimelineCard Components (components/flightdeck/Timeline
     // Both are visible again
     expect(getByText('Database connection maxed out')).toBeInTheDocument();
     expect(getByText('Redis memory leak suspected')).toBeInTheDocument();
+  });
+
+  it('copies filtered evidence timeline to clipboard and renders Brief Me button', async () => {
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, {
+      clipboard: {
+        writeText: writeTextMock,
+      },
+    });
+
+    const mockEvidence: EvidenceItem[] = [
+      {
+        id: 'evt-001',
+        category: 'fact',
+        content: 'Database connection maxed out',
+        speakerUid: 'marcus_devops',
+        speakerName: 'Marcus Vance',
+        confidence: 85,
+        timestamp: Date.now() - 30_000,
+        status: 'confirmed',
+        relatedTo: [],
+      },
+    ];
+
+    render(
+      <TimelineFeed
+        evidenceItems={mockEvidence}
+        incidentOpenedAt={Date.now() - 60_000}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /Brief Me/i })).toBeInTheDocument();
+    const copyBtn = screen.getByRole('button', { name: /Copy Evidence/i });
+    fireEvent.click(copyBtn);
+    expect(writeTextMock).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('✓ Copied')).toBeInTheDocument();
   });
 });

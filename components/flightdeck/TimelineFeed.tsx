@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { EvidenceItem, getDisplayConfidence, ClassificationType } from '@/lib/types';
 import { TimelineCard } from './TimelineCard';
+import { speakLine, stopSpeech } from '@/lib/tts';
 
 export interface TimelineFeedProps {
   evidenceItems: EvidenceItem[];
@@ -32,6 +33,49 @@ export function TimelineFeed({
   const searchRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState<TimelineFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [copiedTimeline, setCopiedTimeline] = useState(false);
+  const [isBriefingAloud, setIsBriefingAloud] = useState(false);
+
+  const handleCopyEvidence = async () => {
+    if (filteredItems.length === 0) return;
+    const lines = filteredItems.map((item) => {
+      const time = new Date(item.timestamp).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      });
+      const speaker = item.speakerName || item.speakerUid;
+      return `- [${time}] **${item.category.toUpperCase()}** (${speaker}): ${item.content}`;
+    });
+    const text = `# Incident Evidence Timeline (${filteredItems.length} items)\n${lines.join('\n')}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedTimeline(true);
+      setTimeout(() => setCopiedTimeline(false), 2000);
+    } catch {
+      // Ignored
+    }
+  };
+
+  const handleBriefTimeline = () => {
+    if (isBriefingAloud) {
+      stopSpeech();
+      setIsBriefingAloud(false);
+      return;
+    }
+    const recent = filteredItems.slice(-3);
+    if (recent.length === 0) return;
+    const summary = recent
+      .map((item) => `${item.category}: ${item.content}`)
+      .join('. Next, ');
+    setIsBriefingAloud(true);
+    speakLine(
+      `Timeline briefing of latest ${recent.length} events. ${summary}`,
+      true,
+      1.05,
+      () => setIsBriefingAloud(false)
+    );
+  };
 
   useEffect(() => {
     const el = feedRef.current;
@@ -449,9 +493,8 @@ export function TimelineFeed({
                 type="button"
                 role="tab"
                 aria-selected={filter === tab.id}
-                className={`timeline-filter-pill ${
-                  filter === tab.id ? 'timeline-filter-pill--active' : ''
-                }`}
+                className={`timeline-filter-pill ${filter === tab.id ? 'timeline-filter-pill--active' : ''
+                  }`}
                 onClick={() => setFilter(tab.id)}
               >
                 {tab.dotColor && (
@@ -512,6 +555,34 @@ export function TimelineFeed({
               >
                 ✕
               </button>
+            )}
+            {filteredItems.length > 0 && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 'auto', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={handleBriefTimeline}
+                  className={`timeline-filter-pill ${isBriefingAloud ? 'timeline-filter-pill--active' : ''}`}
+                  title="Listen to a voice briefing of the latest timeline events"
+                  style={{ height: 20, fontSize: '10px', padding: '0 7px' }}
+                >
+                  {isBriefingAloud ? '⏹ Stop' : '🔊 Brief Me'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyEvidence}
+                  className="timeline-filter-pill"
+                  title="Copy filtered evidence timeline as Markdown"
+                  style={{
+                    height: 20,
+                    fontSize: '10px',
+                    padding: '0 7px',
+                    color: copiedTimeline ? '#10B981' : undefined,
+                    borderColor: copiedTimeline ? 'rgba(16, 185, 129, 0.45)' : undefined,
+                  }}
+                >
+                  {copiedTimeline ? '✓ Copied' : '📋 Copy Evidence'}
+                </button>
+              </div>
             )}
           </div>
         )}
